@@ -106,12 +106,23 @@ void init(GLFWwindow* window) {
     glBindVertexArray(vao[0]);
 }
 
+float x = 0.0f; // 三角形在x 轴的位置
+float inc = 0.01f; // 移动三角形的偏移量
+
 void display(GLFWwindow* window, double  time)
 {
-    glClear(GL_COLOR_BUFFER_BIT);  // 清除颜色缓冲区
+    glClear(GL_DEPTH_BUFFER_BIT);
+    glClearColor(0.0, 0.0, 0.0, 1.0);
+    glClear(GL_COLOR_BUFFER_BIT); // 每次将背景清除为黑色
     glUseProgram(renderingProgram);
-    glPointSize(30.0f);
-    glDrawArrays(GL_POINTS, 0, 1);
+
+    x += inc; // 切换至让三角形向右移动
+    if (x > 1.0f) inc = -0.01f; // 沿x 轴移动三角形
+    if (x < -1.0f) inc = 0.01f; // 切换至让三角形向左移动
+    GLuint offsetLoc = glGetUniformLocation(renderingProgram, "offset"); // 获取指向offset 变量的指针
+    glProgramUniform1f(renderingProgram, offsetLoc, x); // 将x 的值复制给offset
+
+    glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 
 int main(void)
